@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aventura de la Fotosíntesis - Juego Interactivo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #1b5e20;
+      margin-bottom: 10px;
+    }
+    #contenedor {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    #planta {
+      font-size: 120px;
+      margin: 20px 0;
+      transition: transform 0.5s;
+    }
+    .ingredientes {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 20px 0;
+    }
+    .ing {
+      font-size: 60px;
+      cursor: pointer;
+      padding: 15px;
+      border: 3px solid #81c784;
+      border-radius: 15px;
+      background: #f1f8e9;
+      transition: all 0.3s;
+    }
+    .ing:hover {
+      background: #c8e6c9;
+      transform: scale(1.1);
+    }
+    #pregunta {
+      font-size: 24px;
+      margin: 25px 0;
+      min-height: 80px;
+    }
+    .opcion {
+      display: block;
+      font-size: 20px;
+      margin: 15px auto;
+      padding: 15px;
+      width: 80%;
+      max-width: 500px;
+      background: #e8f5e9;
+      border: 2px solid #66bb6a;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .opcion:hover {
+      background: #a5d6a7;
+    }
+    #mensaje {
+      font-size: 26px;
+      font-weight: bold;
+      margin: 20px 0;
+      min-height: 40px;
+    }
+    #progreso {
+      font-size: 22px;
+      margin: 15px 0;
+    }
+    button {
+      font-size: 20px;
+      padding: 12px 25px;
+      margin: 10px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #388e3c;
+    }
+    #pista-btn {
+      background: #ffb74d;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="contenedor">
+    <h1>¡Aventura de la Fotosíntesis!</h1>
+    <p>Ayuda a la planta a recolectar luz ☀️, agua 💧 y CO₂ ☁️ para crecer.</p>
+    
+    <div id="planta">🌱</div>
+    
+    <div id="progreso">Glucosas producidas: <span id="contador">0</span> / 6</div>
+    
+    <div class="ingredientes">
+      <div class="ing" id="luz">☀️ Luz</div>
+      <div class="ing" id="agua">💧 Agua</div>
+      <div class="ing" id="co2">☁️ CO₂</div>
+    </div>
+    
+    <div id="pregunta"></div>
+    
+    <div id="opciones"></div>
+    
+    <div id="mensaje"></div>
+    
+    <button id="pista-btn" style="display:none;">Pista visual</button>
+    <button id="siguiente" style="display:none;">Siguiente →</button>
+    <button id="reiniciar" style="display:none;">Jugar de nuevo</button>
+  </div>
+
+  <script>
+    let contador = 0;
+    let tieneLuz = false;
+    let tieneAgua = false;
+    let tieneCo2 = false;
+
+    const preguntas = {
+      luz: [
+        {
+          q: "¿Qué da energía a la planta para la fotosíntesis?",
+          opciones: ["Oscuridad", "Luz del sol ☀️", "Comida de humanos"],
+          correcta: 1,
+          pista: "Es algo que sale durante el día y calienta"
+        },
+        {
+          q: "¿Dónde entra la luz en la planta?",
+          opciones: ["Raíces", "Hojas (clorofila verde)", "Flores"],
+          correcta: 1,
+          pista: "La clorofila está en las hojas"
+        }
+      ],
+      agua: [
+        {
+          q: "¿De dónde toma la planta el agua?",
+          opciones: ["Del suelo por las raíces 💧", "Del aire", "De las nubes directamente"],
+          correcta: 0,
+          pista: "Las raíces absorben del suelo"
+        }
+      ],
+      co2: [
+        {
+          q: "¿Qué gas del aire usa la planta?",
+          opciones: ["Oxígeno", "Dióxido de carbono ☁️", "Nitrógeno"],
+          correcta: 1,
+          pista: "Es el gas que nosotros exhalamos"
+        },
+        {
+          q: "¿Qué produce la planta que nosotros respiramos?",
+          opciones: ["CO₂", "Oxígeno 🌬️", "Glucosa"],
+          correcta: 1,
+          pista: "¡Gracias a las plantas respiramos!"
+        }
+      ]
+    };
+
+    function mostrarPregunta(tipo) {
+      const preg = preguntas[tipo][Math.floor(Math.random() * preguntas[tipo].length)];
+      document.getElementById("pregunta").innerHTML = preg.q;
+      
+      const optsDiv = document.getElementById("opciones");
+      optsDiv.innerHTML = "";
+      
+      preg.opciones.forEach((op, index) => {
+        const btn = document.createElement("div");
+        btn.className = "opcion";
+        btn.textContent = op;
+        btn.onclick = () => verificarRespuesta(index === preg.correcta, tipo);
+        optsDiv.appendChild(btn);
+      });
+      
+      document.getElementById("pista-btn").style.display = "inline-block";
+      document.getElementById("pista-btn").onclick = () => {
+        document.getElementById("mensaje").innerHTML = "Pista: " + preg.pista;
+      };
+    }
+
+    function verificarRespuesta(correcta, tipo) {
+      if (correcta) {
+        document.getElementById("mensaje").innerHTML = "¡Correcto! 🌟";
+        if (tipo === "luz") tieneLuz = true;
+        if (tipo === "agua") tieneAgua = true;
+        if (tipo === "co2") tieneCo2 = true;
+        
+        if (tieneLuz && tieneAgua && tieneCo2) {
+          contador++;
+          document.getElementById("contador").textContent = contador;
+          document.getElementById("planta").innerHTML = "🌿".repeat(contador) + "🌱";
+          document.getElementById("mensaje").innerHTML += "<br>¡Fotosíntesis! +1 glucosa 🍬";
+          tieneLuz = tieneAgua = tieneCo2 = false;
+          
+          if (contador >= 6) {
+            document.getElementById("mensaje").innerHTML = "¡Ganamos! La planta creció grande 🌳🌳🌳<br>Todos juntos lo logramos!";
+            document.getElementById("reiniciar").style.display = "inline-block";
+          }
+        }
+      } else {
+        document.getElementById("mensaje").innerHTML = "Casi... Intenta otra vez o usa pista";
+      }
+      
+      document.getElementById("siguiente").style.display = "inline-block";
+    }
+
+    // Eventos de ingredientes
+    document.getElementById("luz").onclick = () => mostrarPregunta("luz");
+    document.getElementById("agua").onclick = () => mostrarPregunta("agua");
+    document.getElementById("co2").onclick = () => mostrarPregunta("co2");
+
+    document.getElementById("siguiente").onclick = () => {
+      document.getElementById("pregunta").innerHTML = "";
+      document.getElementById("opciones").innerHTML = "";
+      document.getElementById("mensaje").innerHTML = "";
+      document.getElementById("pista-btn").style.display = "none";
+      document.getElementById("siguiente").style.display = "none";
+    };
+
+    document.getElementById("reiniciar").onclick = () => {
+      contador = 0;
+      tieneLuz = tieneAgua = tieneCo2 = false;
+      document.getElementById("contador").textContent = "0";
+      document.getElementById("planta").innerHTML = "🌱";
+      document.getElementById("mensaje").innerHTML = "";
+      document.getElementById("reiniciar").style.display = "none";
+    };
+  </script>
+
+</body>
+</html>
